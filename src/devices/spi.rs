@@ -10,6 +10,7 @@ use super::regfile::RegFile;
 
 const CMD: u32 = 0x00;
 const ADDR: u32 = 0x04;
+const CTRL: u32 = 0x08;
 const STATUS: u32 = 0x10;
 const USER: u32 = 0x1c;
 const USER1: u32 = 0x20;
@@ -19,6 +20,10 @@ const MISO_DLEN: u32 = 0x2c;
 const W0: u32 = 0x80;
 const EXT2: u32 = 0xf8;
 const DATE: u32 = 0x3fc;
+
+/// CTRL FREAD_DIO and FREAD_QIO: the address phase sends the mode bits after the
+/// 24-bit address.
+const CTRL_FREAD_XIO: u32 = (1 << 23) | (1 << 24);
 
 const CMD_READ: u32 = 1 << 31;
 const CMD_WREN: u32 = 1 << 30;
@@ -236,8 +241,12 @@ impl Spi {
     }
 
     /// Address of a user transaction: ADDR_BITLEN + 1 bits, aligned to the top
-    /// of SPI_ADDR.
+    /// of SPI_ADDR, or its top 24 bits in a dual or quad I/O read.
     fn user_address(&self) -> u32 {
+        if self.regs.get(CTRL) & CTRL_FREAD_XIO != 0 {
+            return self.regs.get(ADDR) >> 8;
+        }
+
         let bits = (self.regs.get(USER1) >> 26) + 1;
         self.regs.get(ADDR).checked_shr(32 - bits).unwrap_or(0)
     }

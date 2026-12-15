@@ -1,11 +1,12 @@
 //! Runs a flash image on the ESP32 machine.
 //!
-//! The console output (UART0) goes to stdout. At the end it reports the
-//! exceptions, the unmodelled peripheral registers that were touched, and the
-//! opcodes executed.
+//! UART0 is the console: stdin goes to its RX line, its TX line goes to stdout.
+//! At the end it reports the exceptions, the unmodelled peripheral registers
+//! that were touched, and the opcodes executed.
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::PathBuf;
+use std::sync::mpsc;
 use std::time::Instant;
 
 use clap::Parser;
@@ -37,6 +38,9 @@ struct Args {
     /// Stop at the first exception.
     #[arg(long)]
     stop_on_exception: bool,
+    /// Run no faster than the wall clock, for an interactive console.
+    #[arg(long)]
+    realtime: bool,
 }
 
 fn main() {
@@ -63,7 +67,20 @@ fn main() {
     let started = Instant::now();
     let mut exceptions = 0u64;
     let mut stdout = std::io::stdout();
+    let (input_tx, input) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut buf = [0u8; 256];
+        while let Ok(n @ 1..) = std::io::stdin().read(&mut buf) {
+            if input_tx.send(buf[..n].to_vec()).is_err() {
+                break;
+            }
+        }
+    });
     'run: while m.now < end {
+        let now = m.now;
+        for bytes in input.try_iter() {
+            m.periph().uart[0].receive(&bytes, now);
+        }
         let deadline = (m.now + step).min(end);
         while m.now < deadline {
             match m.run_until(deadline) {
@@ -98,6 +115,12 @@ fn main() {
         let console: Vec<u8> = m.periph().uart[0].tx_out.drain(..).collect();
         stdout.write_all(&console).unwrap();
         stdout.flush().unwrap();
+        if args.realtime {
+            let ahead = m.seconds() - started.elapsed().as_secs_f64();
+            if ahead > 0.0 {
+                std::thread::sleep(std::time::Duration::from_secs_f64(ahead));
+            }
+        }
     }
     let wall = started.elapsed().as_secs_f64();
     eprintln!(

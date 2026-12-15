@@ -27,15 +27,9 @@ use rax::isa::xtensa::{Exit, XtensaConfig, XtensaCpu};
 pub const PRO_CPU_PRID: u32 = 0xcdcd;
 pub const APP_CPU_PRID: u32 = 0xabab;
 
-/// The LX6 cores of the ESP32. They differ from the ESP32-S3's LX7 cores only
-/// by their ConfigID in what [`XtensaConfig`] describes.
+/// The LX6 cores of the ESP32.
 pub fn core_config() -> XtensaConfig {
-    XtensaConfig {
-        name: "esp32",
-        configid0: 0xc2bc_fffe,
-        configid1: 0x1cc5_fe96,
-        ..XtensaConfig::esp32s3()
-    }
+    XtensaConfig::esp32()
 }
 
 /// Inputs of the machine.
