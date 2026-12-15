@@ -10,9 +10,9 @@ group, register file and SHA-1 models from it.
 ## Building
 
 rax is not on crates.io yet, so this crate takes it from git, by the commit named by `rev` in
-`Cargo.toml`: the `feat/xtensa-esp32` branch, which adds the ESP32 instruction set
-(`XtensaConfig::esp32`) on top of the `feat/xtensa-esp32s3` branch of
-[Georges760/rax](https://github.com/Georges760/rax).
+`Cargo.toml`: the `feat/xtensa-esp32` branch of [max-lt/rax](https://github.com/max-lt/rax),
+which adds the ESP32 instruction set (`XtensaConfig::esp32`) on top of the `feat/xtensa-esp32s3`
+branch of [Georges760/rax](https://github.com/Georges760/rax).
 
 ## Running an image
 

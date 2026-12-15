@@ -21,9 +21,9 @@ name = "esp32-run"
 path = "src/bin/esp32-run.rs"
 
 [dependencies]
-# rax with its Xtensa interpreter, at the commit of the `feat/xtensa-esp32` branch (the ESP32
+# rax with its Xtensa interpreter, at the commit of the `feat/xtensa-esp32` branch of max-lt/rax (the ESP32
 # instruction set on top of the fork's `feat/xtensa-esp32s3`); a version replaces it once rax is
 # on crates.io
-rax = { git = "https://github.com/Georges760/rax", rev = "dab26647ec6dd34ac186b66d49c7f69bf6160d49", default-features = false }
+rax = { git = "https://github.com/max-lt/rax", rev = "dab26647ec6dd34ac186b66d49c7f69bf6160d49", default-features = false }
 clap = { version = "4.6", features = ["derive"] }
 sha2 = { version = "0.10", features = ["compress"] }
