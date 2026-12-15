@@ -1,0 +1,28 @@
+[package]
+name = "esp32-rax"
+version = "0.1.0"
+edition = "2024"
+description = "ESP32 SoC emulator: rax's Xtensa core as the ESP32's two LX6 cores, with the memory map, the boot from the internal ROM and the peripheral models"
+license = "MIT"
+readme = "README.md"
+keywords = ["esp32", "emulator", "xtensa"]
+categories = ["emulators", "embedded", "simulation"]
+include = [
+    "/src/**/*.rs",
+    "/docs/*.md",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/LICENSE",
+]
+
+[[bin]]
+name = "esp32-run"
+path = "src/bin/esp32-run.rs"
+
+[dependencies]
+# rax with its Xtensa interpreter, at the commit of the fork's `feat/xtensa-esp32s3` branch that
+# esp32s3-rax uses; a version replaces it once rax is on crates.io
+rax = { git = "https://github.com/Georges760/rax", rev = "e395fe44df3795f29113914e4041cd294781fccf", default-features = false }
+clap = { version = "4.6", features = ["derive"] }
+sha2 = { version = "0.10", features = ["compress"] }
